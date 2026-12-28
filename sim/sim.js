@@ -103,10 +103,10 @@ let uid=0;const LOAD={},tint=c=>/black|블랙|검정/i.test(c||'')?'black':'silv
 const slotHTML=(P,s,id)=>`<div class="ps-slot" data-slot="${s.id}"${P.tabs?` role="tabpanel" id="${id}-${s.id}-p" aria-labelledby="${id}-${s.id}-t"`:''}><div class="ps-top"><label for="${id}-${s.id}">${P.tabs?s.n+' 자리':s.n}</label><span>${s.hint}</span></div>
 <div class="ps-pick"><input id="${id}-${s.id}" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="${id}-${s.id}-l" autocomplete="off" spellcheck="false" placeholder="${s.ph}"><button type="button" class="ps-del" aria-label="${s.n} 기기 빼기">빼기</button><ul class="ps-list" id="${id}-${s.id}-l" role="listbox" aria-label="기기 목록" hidden></ul></div>
 ${s.kg?`<div class="ps-load"><p class="w" aria-live="polite"></p><div class="ps-bar" role="meter" aria-label="${s.n} 무게" aria-valuemin="0" aria-valuemax="${s.kg}"><i></i></div><div class="ps-scale"><span>0</span><span>최대 ${s.kg}kg</span></div><p class="ps-fit"></p></div>`:'<p class="ps-fit" aria-live="polite"></p>'}</div>`;
-const html=(P,id)=>`<div class="ps-head"><h2>${P.title}</h2><p>${P.lead}</p></div>
+const html=(P,id,X)=>`<div class="ps-head"><h2>${X.title||P.title}</h2><p>${X.lead||P.lead}</p></div>
 <div class="ps-grid"><div class="ps-left"><div class="ps-stage" tabindex="0" role="application" aria-label="거치 화면. 화살표 키로 돌려 볼 수 있습니다."><div class="ps-wait">불러오는 중</div></div>
-<div class="ps-tabs ps-views" role="group" aria-label="보는 방향">${[['iso','비스듬히'],['front','정면'],['side','옆'],['back','뒤']].map(([k,t])=>`<button type="button" data-view="${k}">${t}</button>`).join('')}</div></div>
-<div class="ps-side"><div class="ps-colors" role="group" aria-label="색상"><button type="button" data-color="silver"><i></i>실버</button><button type="button" data-color="black"><i></i>블랙</button></div>
+<div class="ps-tabs ps-views" role="group" aria-label="보는 방향">${(X.views||[['iso','비스듬히'],['front','정면'],['side','옆'],['back','뒤']]).map(([k,t])=>`<button type="button" data-view="${k}">${t}</button>`).join('')}</div>${X.stageHTML?X.stageHTML():''}</div>
+<div class="ps-side">${X.panelHTML?X.panelHTML(id):''}<div class="ps-colors" role="group" aria-label="색상"><button type="button" data-color="silver"><i></i>실버</button><button type="button" data-color="black"><i></i>블랙</button></div>
 ${P.pre?`<div class="ps-pre" role="group" aria-label="자세">${P.pre.map(q=>`<button type="button" data-pre="${q.id}">${q.n}</button>`).join('')}</div>`:''}
 ${P.tabs?`<div class="ps-tabs ps-seat" role="tablist" aria-label="기기를 올릴 자리">${P.slots.map(s=>`<button type="button" role="tab" id="${id}-${s.id}-t" aria-controls="${id}-${s.id}-p" data-seat="${s.id}">${s.n}</button>`).join('')}</div>`:''}
 ${P.slots.map(s=>slotHTML(P,s,id)).join('')}
@@ -115,10 +115,10 @@ ${P.fold?`<button type="button" class="ps-more" aria-expanded="false" aria-contr
 <p class="ps-note">${P.note}</p>`;
 
 window.mountSim=function(el,opt){
-  opt=opt||{};const P=PROD[opt.product]||PLUS,id='psim'+(++uid),src=opt.url||(n=>(opt.base||'')+n),$=q=>el.querySelector(q),$$=q=>[...el.querySelectorAll(q)],slot=k=>P.slots.find(s=>s.id==k);
-  el.classList.add('psim');el.innerHTML=html(P,id);
+  opt=opt||{};const P=PROD[opt.product]||PLUS,id='psim'+(++uid),src=opt.url||(n=>(opt.base||'')+n),$=q=>el.querySelector(q),$$=q=>[...el.querySelectorAll(q)],slot=k=>P.slots.find(s=>s.id==k),X=opt.plugin||{};   // X: 덧붙임(예: desk.js 의 책상). 없으면 빈 것
+  el.classList.add('psim');el.innerHTML=html(P,id,X);
   const stage=$('.ps-stage'),still=matchMedia('(prefers-reduced-motion:reduce)');
-  const st={p:{...P.start},dev:{},off:[],mode:P.pre?'trio':'',seat:P.tabs?'rear':'',color:tint(opt.color),view:'iso',on:null};P.slots.forEach(s=>st.dev[s.id]=null);
+  const st={p:{...P.start},dev:{},off:[],mode:P.pre?'trio':'',seat:P.tabs?'rear':'',color:tint(opt.color),view:X.views?X.views[0][0]:'iso',on:null};P.slots.forEach(s=>st.dev[s.id]=null);
   st.shown=()=>{const o={};for(const k in st.dev)o[k]=st.off.includes(k)?null:st.dev[k];return o};
   let list=[],scene3=null,meta=null,flat=false,started=false,dead=false;
 
@@ -159,6 +159,8 @@ window.mountSim=function(el,opt){
   $$('[data-seat]').forEach((b,i,a)=>{b.addEventListener('click',()=>{st.seat=b.dataset.seat;paint('seat')});b.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const n=a[(i+d+a.length)%a.length];n.click();n.focus()}})});
   if(P.fold)$('.ps-more').addEventListener('click',e=>{const a=$('.ps-ang');a.hidden=!a.hidden;e.currentTarget.setAttribute('aria-expanded',!a.hidden)});
 
+  if(X.mount)X.mount(el,st,()=>paint('ext'));
+
   /* 3D를 못 쓰는 기기: 정면 도면 그림 */
   function goFlat(){if(flat)return;flat=true;stage.querySelectorAll('canvas,.ps-over').forEach(x=>x.remove());stage.classList.add('on');stage.style.cursor='default';stage.removeAttribute('tabindex');stage.setAttribute('role','img');stage.setAttribute('aria-label','거치 정면 도면');$('.ps-views').style.display='none';drawFlat()}
   function drawFlat(){if(!meta)return;const M=P.M(st.p),O=[],D=st.shown(),col=st.color=='silver'?['#d9dadd','#a4a5a9']:['#38383b','#19191b'],Y=v=>-v*100;let top=0;
@@ -184,7 +186,7 @@ window.mountSim=function(el,opt){
     if(opt.flat)return goFlat();
     try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))throw Error('webgl');
       if(!(window.THREE&&THREE.PMREMGenerator))await script('three.min.js');if(dead)return;
-      scene3=build(P,stage,meta,bytes(DB[P.file].bin),st,still,()=>{if(st.view){st.view='';panel()}},()=>{scene3=null;goFlat()});stage.classList.add('on')}
+      scene3=build(P,stage,meta,bytes(DB[P.file].bin),st,still,()=>{if(st.view){st.view='';panel()}},()=>{scene3=null;goFlat()},X);stage.classList.add('on')}
     catch(e){if(scene3)scene3.stop();scene3=null;if(!dead)goFlat()}}
   const io=new IntersectionObserver(es=>{const v=es[es.length-1].isIntersecting;if(v)start();if(scene3)scene3.show(v)},{rootMargin:'240px'});io.observe(el);
   panel();
@@ -193,7 +195,7 @@ window.mountSim=function(el,opt){
 window.mountPlusSim=(el,opt)=>window.mountSim(el,{...opt,product:'plus'});
 
 /* ---------- 3D ---------- */
-function build(P,stage,meta,bin,st,still,onTurn,onLost){
+function build(P,stage,meta,bin,st,still,onTurn,onLost,X){
   const L={top:3.4,key:2.6,rim:2.4,front:1.55,back:1.9,sun:.3};
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),cv=document.createElement('canvas');stage.prepend(cv);
   const rn=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
@@ -252,26 +254,33 @@ function build(P,stage,meta,bin,st,still,onTurn,onLost){
   for(const s of P.slots){const o=seat[s.id]=new THREE.Group();o.position.set(0,s.a[0],s.a[1]);o.rotation.x=tiltOf(s)*R;o.scale.setScalar(.01);G[s.g].add(o);dev[s.id]=null;cur_[s.id]=null;up[s.id]={r:0,far:false}}
   function load(k,d){const o=dev[k];if(o){seat[k].remove(o);o.traverse(x=>x.geometry&&x.geometry.dispose())}dev[k]=null;cur_[k]=d||null;if(d){dev[k]=(d.kind=='laptop'?laptop:tablet)(d,W[k]);seat[k].add(dev[k])}}
 
+  /* 덧붙임: 장면에 물건을 더하고 카메라·그림자 범위를 바꿈. 없으면 아래에서 모두 기본값을 씀
+     ext = {views, maxEl, far, shadow:{size,res}, corners(제품 모서리)->카메라에 담을 점들, ready({floor,sun,sky}), down(e)->잡았으면 true, tick(dt,k)->움직였으면 true, sync(), dispose()} */
+  const ext=X.scene?X.scene({THREE,sc,cam,root,stage,st,make:{slab,face,put,screen,mat,wall},mats:D,redraw:()=>{dirty=true;kick()}}):{};
+
   /* 바닥 그림자: 아래에서 깊이를 찍고 번지게 */
-  const N=512,S=7.2,rt=()=>new THREE.WebGLRenderTarget(N,N),A=rt(),B=rt(),oc=new THREE.OrthographicCamera(-S/2,S/2,S/2,-S/2,0,2.2);
+  const N=ext.shadow?ext.shadow.res:512,S=ext.shadow?ext.shadow.size:7.2,rt=()=>new THREE.WebGLRenderTarget(N,N),A=rt(),B=rt(),oc=new THREE.OrthographicCamera(-S/2,S/2,S/2,-S/2,0,2.2);
   oc.position.set(0,-.002,0);oc.up.set(0,0,1);oc.lookAt(0,1,0);
   const dm=new THREE.MeshDepthMaterial({side:THREE.DoubleSide});dm.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );','float k=1.0-fragCoordZ;gl_FragColor=vec4(0.,0.,0.,k*k);')};
   const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2()}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D t;uniform vec2 d;varying vec2 u;void main(){float a=0.,w=0.;for(int i=-7;i<=7;i++){float f=float(i),g=exp(-f*f/22.);a+=texture2D(t,u+d*f).a*g;w+=g;}gl_FragColor=vec4(0.,0.,0.,a/w);}',depthTest:false,depthWrite:false,blending:THREE.NoBlending}));quad.frustumCulled=false;
   const qs=new THREE.Scene();qs.add(quad);
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.ShaderMaterial({uniforms:{t:{value:A.texture},o:{value:.5}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;uniform float o;varying vec2 u;void main(){vec2 e=smoothstep(vec2(0.),vec2(.12),u)*smoothstep(vec2(0.),vec2(.12),1.-u);gl_FragColor=vec4(.05,.05,.06,texture2D(t,vec2(1.-u.x,1.-u.y)).a*o*e.x*e.y);}',transparent:true,depthWrite:false}));floor.rotation.x=-Math.PI/2;sc.add(floor);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.ShaderMaterial({uniforms:{t:{value:A.texture},o:{value:.5},c:{value:new THREE.Vector2(1,1)}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;uniform float o;uniform vec2 c;varying vec2 u;void main(){if(abs(u.x-.5)>c.x*.5||abs(u.y-.5)>c.y*.5)discard;vec2 e=smoothstep(vec2(0.),vec2(.12),u)*smoothstep(vec2(0.),vec2(.12),1.-u);gl_FragColor=vec4(.05,.05,.06,texture2D(t,vec2(u.x,1.-u.y)).a*o*e.x*e.y);}',transparent:true,depthWrite:false}));floor.rotation.x=-Math.PI/2;sc.add(floor);
   function ground(){floor.visible=false;const env=sc.environment;sc.environment=null;sc.overrideMaterial=dm;rn.setClearAlpha(0);rn.setRenderTarget(A);rn.clear();rn.render(sc,oc);sc.overrideMaterial=null;sc.environment=env;
     for(const k of[1.15,2.4,.7]){quad.material.uniforms.t.value=A.texture;quad.material.uniforms.d.value.set(k/N,0);rn.setRenderTarget(B);rn.render(qs,oc);quad.material.uniforms.t.value=B.texture;quad.material.uniforms.d.value.set(0,k/N);rn.setRenderTarget(A);rn.render(qs,oc)}
     rn.setRenderTarget(null);floor.visible=true}
+  if(ext.far)cam.far=ext.far;if(ext.ready)ext.ready({floor,sun,sky});
 
   /* 카메라: 기기까지 다 들어오게 거리를 맞춤 */
-  const VIEW={iso:[-34,17],front:[0,3],side:[87,4],back:[180,12]},cur={az:-34,el:17},goal={az:-34,el:17};
+  const VIEW=ext.views||{iso:[-34,17],front:[0,3],side:[87,4],back:[180,12]},EL=ext.maxEl||55,v0=VIEW[st.view]||[-34,17],cur={az:v0[0],el:v0[1]},goal={az:v0[0],el:v0[1]};
   const pose={...st.p};let mats=P.M(pose);
   function setPose(){mats=P.M(pose);for(const g in G){const m=mats[g];G[g].matrix.set(1,0,0,0,0,m[0],-m[1],m[2],0,m[1],m[0],m[3],0,0,0,1);G[g].matrixWorldNeedsUpdate=true}
     for(const s of P.slots){const o=dev[s.id],u=up[s.id];if(!o)continue;const t=tiltOf(s)+Math.atan2(mats[s.g][1],mats[s.g][0])/R;if(o.userData.lid)o.userData.lid.rotation.x=(lidUp(t)-t)*R;
       const h=u.far?340*u.r:42*u.r*u.r,q=u.far?t*R:0;o.position.set(0,Math.sin(q)*h,Math.cos(q)*h);o.visible=!(u.far&&u.r>.995)}
     root.updateMatrixWorld(true)}
-  function corners(){const o=[];for(const g in meta.ext){const e=meta.ext[g],m=mats[g];for(const q of e.p){const p=ap(m,q);o.push(V(e.x[0],p[1],-p[0]),V(e.x[1],p[1],-p[0]))}}
-    for(const s of P.slots){const d=cur_[s.id];if(d)for(const q of devPoly(s,d,mats[s.g]))for(const p of q){o.push(V(-d.w/200,p[1],-p[0]),V(d.w/200,p[1],-p[0]));if(p[1]<1.6)o.push(V(-d.w/200-.15,0,-p[0]+.12),V(d.w/200+.15,0,-p[0]+.12))}}return o}   // 바닥 그림자 자리까지
+  const corners=()=>ext.corners?ext.corners(own(true)):own();
+  function own(bare){const o=[];   // bare: 그림자 여유 없이 제품과 기기의 실제 모서리만
+  for(const g in meta.ext){const e=meta.ext[g],m=mats[g];for(const q of e.p){const p=ap(m,q);o.push(V(e.x[0],p[1],-p[0]),V(e.x[1],p[1],-p[0]))}}
+    for(const s of P.slots){const d=cur_[s.id];if(d)for(const q of devPoly(s,d,mats[s.g]))for(const p of q){o.push(V(-d.w/200,p[1],-p[0]),V(d.w/200,p[1],-p[0]));if(!bare&&p[1]<1.6)o.push(V(-d.w/200-.15,0,-p[0]+.12),V(d.w/200+.15,0,-p[0]+.12))}}return o}   // 바닥 그림자 자리까지
   function fit(az,el){const asp=cam.aspect,tv=Math.tan(cam.fov*R/2),a=az*R,e=el*R,f=V(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)),r=V(Math.cos(a),0,-Math.sin(a)),u=V().crossVectors(f,r);
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const P=corners().map(p=>{const q=[p.dot(r),p.dot(u),p.dot(f)];x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);return q}),cx=(x0+x1)/2,cy=(y0+y1)/2,fr=clamp(1-Math.abs(((az+540)%360+360)%360-180)/20,0,1),mx=.92-.03*fr,my=.9-.07*fr;
     let d=4;for(const q of P)d=Math.max(d,q[2]+Math.abs(q[0]-cx)/(tv*asp*mx),q[2]+Math.abs(q[1]-cy)/(tv*my));return{d,cx,cy,f,r,u}}
@@ -282,7 +291,7 @@ function build(P,stage,meta,bin,st,still,onTurn,onLost){
   /* 정면 치수선 */
   const ov=document.createElementNS('http://www.w3.org/2000/svg','svg');ov.setAttribute('class','ps-over');ov.setAttribute('aria-hidden','true');stage.append(ov);
   let w=0,h=0;const px=(x,y,z)=>{const p=V(x,z,-y).project(cam);return[(p.x+1)*w/2,(1-p.y)*h/2]};
-  function dims(){const calm=!tl&&P.slots.every(s=>!up[s.id].r),on=calm&&Math.abs(((cur.az+540)%360+360)%360-180)<4&&cur.el<10;ov.style.opacity=on?1:0;if(!on)return;
+  function dims(){const calm=!tl&&P.slots.every(s=>!up[s.id].r),on=calm&&!ext.corners&&Math.abs(((cur.az+540)%360+360)%360-180)<4&&cur.el<10;ov.style.opacity=on?1:0;if(!on)return;
     const o=[],n1=v=>v.toFixed(1),L=(a,b,c)=>o.push(`<line${c?` class="${c}"`:''} x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}"/>`),X=(x,y,t,c)=>o.push(`<text${c?` class="${c}"`:''} x="${n1(x)}" y="${n1(y)}">${t}</text>`);
     let lo=[0,1e9];for(const p of meta.ext.base.p)if(p[0]<lo[0]||p[0]==lo[0]&&p[1]<lo[1])lo=p;
     for(const s of P.slots){const d=cur_[s.id];if(!d||(st.seat&&st.seat!=s.id))continue;const below=s.id=='front',a=ap(mats[s.g],s.a),q=devPoly(s,d,mats[s.g]),e=below?a:q[q.length-1][d.kind=='laptop'?1:2],line=below?px(0,lo[0],0)[1]+16:px(0,e[0],e[1])[1]-20,dir=below?1:-1;
@@ -317,7 +326,7 @@ function build(P,stage,meta,bin,st,still,onTurn,onLost){
     if(tl){run(dt);moved=mv=true}else for(const n of K)if(pose[n]!==st.p[n]){go(pose,n,st.p[n]);moved=true}
     if('near'in pose&&pose.near<pose.wide)pose.near=pose.wide;
     if(!tl)for(const k in up)if(up[k].r>0){up[k].r=Math.max(0,up[k].r-dt/.42);moved=mv=true}
-    go(cur,'az',goal.az);go(cur,'el',goal.el);setPose();if(place(F?k:1)>.002&&k<1)mv=true;else place(1);
+    go(cur,'az',goal.az);go(cur,'el',goal.el);if(ext.tick&&ext.tick(dt,k))moved=mv=true;setPose();if(place(F?k:1)>.002&&k<1)mv=true;else place(1);
     if(moved){rn.shadowMap.needsUpdate=true;ground()}dirty=false;
     rn.render(sc,cam);dims();if(mv)kick()}
   function kick(){if(!raf&&vis&&!ends)raf=requestAnimationFrame(frame)}
@@ -325,15 +334,15 @@ function build(P,stage,meta,bin,st,still,onTurn,onLost){
     if(P===PRO){M.steel.color.setScalar(b?.05:.62);M.scr.color.setScalar(b?.07:.78)}}   // PLUS 금속 핀은 늘 은색, PRO 블랙은 핀·나사도 블랙(렌더 파일과 같음)
   /* 드래그: 좌우는 늘 회전, 위아래는 마우스만 (휴대폰 세로 스크롤은 그대로) */
   const ac=new AbortController(),on=(e,f)=>stage.addEventListener(e,f,{signal:ac.signal});let dg=null;
-  on('pointerdown',e=>{if(e.button)return;dg={x:e.clientX,y:e.clientY,az:goal.az,el:goal.el,id:e.pointerId,m:e.pointerType=='mouse'};if(dg.m)stage.setPointerCapture(e.pointerId)});
-  on('pointermove',e=>{if(!dg||e.pointerId!=dg.id)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dg.on&&Math.abs(dx)<3&&(!dg.m||Math.abs(dy)<3))return;dg.on=1;goal.az=dg.az-dx*.42;if(dg.m)goal.el=clamp(dg.el+dy*.25,0,55);onTurn();kick()});
+  on('pointerdown',e=>{if(e.button)return;if(ext.down&&ext.down(e))return;dg={x:e.clientX,y:e.clientY,az:goal.az,el:goal.el,id:e.pointerId,m:e.pointerType=='mouse'};if(dg.m)stage.setPointerCapture(e.pointerId)});
+  on('pointermove',e=>{if(!dg||e.pointerId!=dg.id)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dg.on&&Math.abs(dx)<3&&(!dg.m||Math.abs(dy)<3))return;dg.on=1;goal.az=dg.az-dx*.42;if(dg.m)goal.el=clamp(dg.el+dy*.25,0,EL);onTurn();kick()});
   const end=e=>{if(dg&&e.pointerId==dg.id)dg=null};on('pointerup',end);on('pointercancel',end);
-  on('keydown',e=>{const k={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,6],ArrowDown:[0,-6]}[e.key];if(!k)return;e.preventDefault();goal.az+=k[0];goal.el=clamp(goal.el+k[1],0,55);onTurn();kick()});
-  const ro=new ResizeObserver(size),stop=()=>{if(ends)return;ends=true;cancelAnimationFrame(raf);ro.disconnect();ac.abort();rn.dispose()};
+  on('keydown',e=>{const k={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,6],ArrowDown:[0,-6]}[e.key];if(!k)return;e.preventDefault();goal.az+=k[0];goal.el=clamp(goal.el+k[1],0,EL);onTurn();kick()});
+  const ro=new ResizeObserver(size),stop=()=>{if(ends)return;ends=true;cancelAnimationFrame(raf);ro.disconnect();ac.abort();rn.dispose();if(ext.dispose)ext.dispose()};
   cv.addEventListener('webglcontextlost',()=>{if(!ends){stop();onLost()}});
   {const n=st.shown();for(const k in n)load(k,n[k])}tone();ro.observe(stage);size();
-  return{sync(by){if(by=='color')tone();else if(by=='pose')plan();else if(by!='seat'){const n=st.shown();if(tl){tl=null;for(const k in up)up[k]={r:0,far:false}}
+  return{sync(by){if(by=='color')tone();else if(by=='ext'){if(ext.sync)ext.sync()}else if(by=='pose')plan();else if(by!='seat'){const n=st.shown();if(tl){tl=null;for(const k in up)up[k]={r:0,far:false}}
       for(const k in n)if((n[k]&&n[k].id)!=(cur_[k]&&cur_[k].id)){load(k,n[k]);if(n[k]&&by=='pick-'+k&&!still.matches)up[k]={r:1,far:false}}}dirty=true;kick()},
     _route:route,_along:along,view(v){const[a,e]=VIEW[v];goal.az=a+360*Math.round((cur.az-a)/360);goal.el=e;kick()},
-    show(v){vis=v;if(v)kick()},stop,busy:()=>!!raf,sun}}
+    show(v){vis=v;if(v)kick()},stop,busy:()=>!!raf,sun,_root:root}}
 })();

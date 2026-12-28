@@ -104,7 +104,7 @@ main .note,main .card,main details{order:4;margin-left:16px;margin-right:16px}ma
 @keyframes c{0%,36%{opacity:0}50%,86%{opacity:1}100%{opacity:0}}
 
 @media(prefers-reduced-motion:reduce){#bd #two img+img{animation:none!important}}
-@media(max-width:800px){.product main{display:contents}main .slide:first-child{margin-top:56px}.product #bd{order:2}main .note,main .card,main details{order:3!important}.product #feature{order:4}.product #proSim{order:5}.product #faq{order:6}.product #dwCampaign{order:7}.product footer{order:8}}
+@media(max-width:800px){.product main{display:contents}main .slide:first-child{margin-top:56px}.product #bd{order:2}main .note,main .card,main details{order:3!important}.product #feature{order:4}.product :is(#proSim,#proDesk){order:5}.product #faq{order:6}.product #dwCampaign{order:7}.product footer{order:8}}
 </style>
 <div id="bd"><div id="in"><video data-src="b/hq-intro.mp4" data-poster="b/hq-intro.jpg" width="2400" height="1500" preload="none" muted loop playsinline aria-label="접혀 있던 거치대가 펼쳐졌다가 다시 접힌다"></video></div>
 
@@ -151,6 +151,7 @@ B.querySelectorAll('video').forEach(v=>{if(still)v.controls=true;io.observe(v)})
 <section id="story"><h2>세 대를 한자리에</h2><p>노트북과 태블릿을 함께 펼쳐 두세요.</p><div class="reel"></div><div class="center"><button aria-label="이전 장면">←</button><span>1 / 6</span><button aria-label="다음 장면">→</button></div></section>
 <section id="feature" class="features"><video id="demo" muted playsinline loop aria-label="기능 영상, 누르면 멈추거나 재생"></video><div><h2>기능 살펴보기</h2><div class="tabs"></div><p></p></div></section>
 <section id="proSim"><div class="simwrap"></div></section>
+<section id="proDesk"><div class="simwrap"></div><p class="arlink"><a href="https://6rvw68bkr6-lang.github.io/pay/dw-ar.html">휴대폰 카메라로 내 책상에 놓아 보기</a><span>휴대폰에서 열면 실제 크기로 놓입니다</span></p></section>
 <section class="faq" id="faq"><h2>자주 묻는 질문</h2>
 <details><summary>기기를 두 대만 거치할 수 있나요?</summary><p>가운데 거치대를 뒤로 넘기면 두 대를 놓을 수 있습니다.</p></details>
 <details><summary>태블릿에 바로 필기할 수 있나요?</summary><p>앞판을 당겨 태블릿을 낮춘 후 필기하기 편한 각도로 맞추세요.</p></details>
@@ -245,10 +246,10 @@ function dockCheck(){document.body.classList.toggle("inGallery",el.offsetHeight>
 #pp .bar small{display:block;color:#444;margin-top:12px;font-size:13px}
 #pp .simwrap{width:min(94vw,1240px);margin:auto;text-align:left}
 #pp #p-sim{padding-bottom:50px}.simwrap .psim{padding-top:20px;padding-bottom:60px}.simwrap .ps-slot p,.simwrap .ps-fit{padding-inline:0}
-#proSim{padding:40px 0 60px;text-align:left}#proSim .simwrap{width:min(94vw,1240px);margin:auto}body:not(.product) #proSim{display:none!important}
+:is(#proSim,#proDesk){padding:40px 0 60px;text-align:left}:is(#proSim,#proDesk) .simwrap{width:min(94vw,1240px);margin:auto}body:not(.product) :is(#proSim,#proDesk){display:none!important}
 #pdock{display:none}
 @media(max-width:800px){
-.product #proSim{order:5;padding-bottom:64px}#proSim .simwrap{width:100%}
+.product :is(#proSim,#proDesk){order:5;padding-bottom:64px}:is(#proSim,#proDesk) .simwrap{width:100%}
 #pp .pm{display:flex;flex-direction:column;align-items:stretch;padding-top:56px}#pp .pg,#pp aside{display:contents}
 #pp .ps{order:3;height:84vw}#pp .ps:first-child{order:0;height:88vw}#pp .ps.wide{height:72vw}
 #pp .pi,#pp .pb{order:1;margin:0 16px}#pp .pi{margin-top:20px}#pp .pb{margin-bottom:56px}#pp .pi h1{max-width:none}#pp .price{margin:20px 0 26px}#pp .opts button{width:68px;height:68px}
@@ -267,9 +268,16 @@ function dockCheck(){document.body.classList.toggle("inGallery",el.offsetHeight>
 @media(max-width:800px){.product #feature{padding:56px 0 64px;gap:24px}.product #feature #demo{height:80vw}.product #feature .tabs{width:auto;margin:18px 16px 16px;max-width:none;display:grid;grid-template-columns:repeat(3,1fr)}}
 
 /* 12/28 PC에서 '내 기기를 올려 보세요'를 크게 (휴대폰은 그대로) */
-@media(min-width:801px){#proSim{padding:0 0 60px}#proSim .simwrap{width:min(94vw,1640px)}#proSim .psim{max-width:none;padding:56px 2vw 60px}#proSim .psim h2{font-size:34px;line-height:44px}#proSim .psim .ps-head{margin-bottom:28px}#proSim .psim .ps-head p{font-size:16px}#proSim .psim .ps-grid{gap:64px}#proSim .psim .ps-stage{max-height:min(78vh,860px)}}
+@media(min-width:801px){:is(#proSim,#proDesk){padding:0 0 60px}:is(#proSim,#proDesk) .simwrap{width:min(94vw,1640px)}:is(#proSim,#proDesk) .psim{max-width:none;padding:56px 2vw 60px}:is(#proSim,#proDesk) .psim h2{font-size:34px;line-height:44px}:is(#proSim,#proDesk) .psim .ps-head{margin-bottom:28px}:is(#proSim,#proDesk) .psim .ps-head p{font-size:16px}:is(#proSim,#proDesk) .psim .ps-grid{gap:64px}:is(#proSim,#proDesk) .psim .ps-stage{max-height:min(78vh,860px)}}
 /* 12/28 PC에서 '기능 살펴보기' 영상을 한 화면에 들어오게 줄임 */
 @media(min-width:801px){.product #feature{padding:90px 0 100px;gap:28px;align-items:center}.product #feature #demo{height:min(66svh,57.5vw);width:auto;aspect-ratio:1.6;max-width:92vw;border-radius:14px}}
+
+/* 12/28 책상 칸 아래의 AR 연결 */
+.arlink{margin:-20px auto 0;padding:0 20px 20px;text-align:center}
+.arlink a{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 30px;border:1px solid #111;border-radius:25px;color:#111;text-decoration:none;font-size:15px;letter-spacing:-.025em}
+.arlink a:hover{background:#111;color:#fff}
+.arlink span{display:block;margin-top:10px;color:#6a6a70;font-size:12px}
+@media(min-width:801px){#proDesk .psim .ps-grid{align-items:start}}
 </style><div id="pp"></div><div id="pdock"></div><footer><b>FRAME BY</b><a class="homeOnly" href="https://frame-by.co.kr/" target="_blank" rel="noopener">공식 스토어 ↗</a><a class="homeOnly" href="https://frame-by.co.kr/B2B/index.html" target="_blank" rel="noopener">기업 주문 ↗</a><a class="homeOnly" href="https://frame-by.co.kr/care/index.html" target="_blank" rel="noopener">고객지원 ↗</a><a class="detailOnly" href="https://frame-by.co.kr/product/dw-stand-pro/583/category/442/display/1/" target="_blank" rel="noopener">공식 스토어 ↗</a><a class="detailOnly" href="#feature">기능 살펴보기</a><a class="detailOnly" href="#faq">고객 서비스</a><a href="#top">맨 위로 ↑</a></footer>
 <div id="dock"><button class="btn dark" data-panel="buy">구매하기</button></div>
 <dialog><div class="line"><h2></h2><button aria-label="닫기" onclick="this.closest('dialog').close()">×</button></div><div id="content"></div></dialog>
@@ -285,7 +293,7 @@ function toggle(a,i){if(a.includes(i))a.splice(a.indexOf(i),1);else a.push(i);sy
 const observer=new IntersectionObserver(es=>es.forEach(e=>{let v=e.target;if(e.isIntersecting&&motion&&!dialog.open)v.play().catch(()=>{});else v.pause()}),{threshold:.5});
 function media(i){return '<video muted playsinline loop preload="none" poster="'+pic[scenes[i][3]]+'" src="'+vid[i]+'"></video>'}
 function select(i,go=true){
-color=i;sync();$('#color').textContent=names[i];if(window.proSim&&proSim.setColor)proSim.setColor(i?'black':'silver');all('.colors button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+color=i;sync();$('#color').textContent=names[i];for(const x of[window.proSim,window.proDesk])if(x&&x.setColor)x.setColor(i?'black':'silver');all('.colors button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
 all('.track video').forEach(v=>observer.unobserve(v));
 let ids=i?[19,16,17,14,6,-6,-4,-5]:[0,3,11,18,9,-1,-2,-5];
 track.innerHTML=ids.slice(0,1).map((n,j)=>'<button class="slide '+(!j?'hero':j===4?'closeup':'')+'" aria-label="제품 컷 '+(j+1)+' 확대">'+(n>=0?'<img src="'+pic[n]+'" alt="'+['제품 전체','사용 모습','제품 구조','디테일','소재와 힌지'][j]+'">':media(-n-1))+'</button>').join('');
